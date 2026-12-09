@@ -167,7 +167,7 @@
       flex: 0 1 auto; width: auto; min-width: 0; border: none; border-bottom: 1px solid var(--green);
       background: transparent; padding: 1px 4px; font-size: 12px; color: var(--ink);
     }
-    #f-type, [data-f="aircraftType"] { width: 12ch; max-width: 16ch; }
+    #f-type, [data-f="aircraftType"] { width: 16ch; max-width: 18ch; }
     #f-aircraft, .aircraft-select {
       width: 22ch; max-width: 28ch; min-height: 28px;
       flex: 0 1 auto; border: none; border-bottom: 1px solid var(--green);
@@ -176,7 +176,7 @@
     }
     #f-reg { width: 6ch; max-width: 8ch; }
     #f-date, .date-input { width: 11ch; min-width: 11ch; max-width: 13ch; }
-    .serialbox input[type="text"], .serialbox input[type="number"] { width: 12ch; max-width: 14ch; }
+    .serialbox input[type="text"], .serialbox input[type="number"] { width: 16ch; max-width: 18ch; }
     .field input:focus, table input:focus, textarea:focus, select:focus {
       outline: 2px solid #c9a227; outline-offset: 0; background: #fff;
     }
@@ -237,6 +237,17 @@
       background: #fff; color: var(--green); cursor: pointer; border-radius: 4px;
       min-height: 44px; min-width: 88px;
     }
+    .sig-actions button:disabled { opacity: .45; cursor: not-allowed; }
+    .sig-actions button.sig-lock { border-width: 2px; font-weight: 600; }
+    .sig-actions button.sig-lock.is-on { background: var(--green); color: #fff; }
+    .sig-wrap.is-locked { outline: 2px solid var(--green); outline-offset: -2px; }
+    .sig-wrap.is-locked canvas { cursor: default; touch-action: auto; }
+    .sig-wrap .sig-lock-badge { display: none; position: absolute; right: 6px; top: 4px; font-size: 10px; font-weight: 700; letter-spacing: .06em; color: var(--green); background: rgba(255,255,255,.85); padding: 1px 5px; border: 1px solid var(--green); border-radius: 3px; pointer-events: none; }
+    .sig-wrap.is-locked .sig-lock-badge { display: block; }
+    html.pdf-layout .sig-lock-badge { display: none !important; }
+    .sector-tools { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; }
+    .sector-tools button { font-size: 13px; padding: 8px 14px; border: 1px solid var(--green); background: #fff; color: var(--green); cursor: pointer; border-radius: 4px; min-height: 44px; }
+    .sector-tools .hint { font-size: 11px; color: var(--muted); }
     .sig-meta { display: flex; align-items: center; gap: 6px; font-size: 9px; }
     .sig-meta input { flex: 0 1 auto; width: 8.5ch; max-width: 12ch; min-width: 0; border: none; border-bottom: 1px solid var(--green); background: transparent; font-size: 11px; padding: 1px 4px; }
     .sig-stamp { color: var(--muted); font-style: italic; min-height: 1em; }
@@ -609,7 +620,7 @@
       .sheet-head { grid-template-columns: 1fr; gap: 8px; }
       .sheet-head .titleblock, .sheet-head .serialbox, .sheet-head .brand { text-align: left; }
       .brand .logo { height: 16px; max-width: 180px; }
-      .serialbox input[type="text"], .serialbox input[type="number"] { width: 12ch; max-width: 16ch; text-align: left; min-height: 44px; }
+      .serialbox input[type="text"], .serialbox input[type="number"] { width: 16ch; max-width: 18ch; text-align: left; min-height: 44px; }
       .meta { grid-template-columns: 1fr 1fr; }
       #f-aircraft, .aircraft-select { min-height: 44px; font-size: 16px; width: 100%; max-width: 100%; }
       .inspec { display: flex; flex-wrap: wrap; }
@@ -860,7 +871,7 @@
         </div>
         <div class="serialbox">
           <label for="f-serial">Serial No</label>
-          <input type="text" id="f-serial" data-f="serial" inputmode="numeric" autocomplete="off" style="font-variant-numeric:tabular-nums">
+          <input type="text" id="f-serial" data-f="serial" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="VHA 2026-0001" aria-label="Sheet number" style="font-variant-numeric:tabular-nums">
         </div>
       </header>
 
@@ -888,11 +899,13 @@
           <h3>Daily inspection</h3>
           <div class="sig-wrap" id="sig-daily-wrap">
             <canvas id="sig-daily" width="480" height="160" aria-label="Daily inspection signature pad"></canvas>
+            <div class="sig-lock-badge" aria-hidden="true">LOCKED</div>
             <div class="sig-guide" aria-hidden="true">Sign here</div>
           </div>
           <div class="sig-actions no-print">
             <button type="button" data-sig-clear="daily">Clear</button>
             <button type="button" data-sig-resign="daily">Re-sign</button>
+            <button type="button" class="sig-lock" data-sig-lock="daily" aria-pressed="false">Lock</button>
           </div>
           <div class="sig-meta">
             <label for="f-daily-arn">ARN</label>
@@ -904,11 +917,13 @@
           <h3>Oil inspection</h3>
           <div class="sig-wrap" id="sig-oil-wrap">
             <canvas id="sig-oil" width="480" height="160" aria-label="Oil inspection signature pad"></canvas>
+            <div class="sig-lock-badge" aria-hidden="true">LOCKED</div>
             <div class="sig-guide" aria-hidden="true">Sign here</div>
           </div>
           <div class="sig-actions no-print">
             <button type="button" data-sig-clear="oil">Clear</button>
             <button type="button" data-sig-resign="oil">Re-sign</button>
+            <button type="button" class="sig-lock" data-sig-lock="oil" aria-pressed="false">Lock</button>
           </div>
           <div class="sig-meta">
             <label for="f-oil-arn">ARN</label>
@@ -965,6 +980,10 @@
           </thead>
           <tbody id="sector-body"></tbody>
         </table>
+      </div>
+      <div class="sector-tools no-print">
+        <button type="button" id="btn-next-sector">Next sector &#9656;</button>
+        <span class="hint">Jumps to the next empty sector row and fills From with the previous sector&rsquo;s To. You can overwrite it.</span>
       </div>
 
       <div class="lower">
@@ -1131,7 +1150,7 @@
   <dialog id="dlg-settings">
     <div class="dlg-h">Settings <button type="button" data-close="dlg-settings">Close</button></div>
     <div class="dlg-b">
-      <p>Next serial number for each aircraft (auto-incremented when a sheet is submitted, never reused for that aircraft). Defaults: SND3 / VH-VHA starts at 1000, SND4 / VH-VHB starts at 2000.</p>
+      <p>Sheet numbers look like <strong>VHA 2026-0001</strong> (VHA = SND3 / VH-VHA, VHB = SND4 / VH-VHB; the year is the sheet&rsquo;s UTC date). Each aircraft counts up from 0001 and restarts at 0001 each year. A number is never reused, so you can raise the next number but not lower it below the highest number already on this device.</p>
       <div id="settings-serials"></div>
       <p style="margin-top:12px">All flight data stays on this device. Clearing data cannot be undone.</p>
       <button type="button" id="btn-save-settings">Save</button>
@@ -1613,7 +1632,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 (function () {
   "use strict";
   const SECTOR_COUNT = 10;
-  const LS = { next: "se2a.nextSerial", nextByAc: "se2a.nextSerialByAircraft", records: "se2a.records", draft: "se2a.draft" };
+  const LS = { next: "se2a.nextSerial", nextByAc: "se2a.nextSerialByAircraft", nextSeq: "se2a.nextSeqByAircraftYear", legacySerials: "se2a.legacySerialMap", records: "se2a.records", draft: "se2a.draft" };
   /* Fleet config. Add a row to support another aircraft (dropdown, serials, Excel tabs, rego auto-fill).
      rego is the letters after VH- (so "VHA" means VH-VHA). */
   const AIRCRAFT = [
@@ -1940,6 +1959,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   let dailySig = { dataUrl: "", at: "" };
   let oilSig = { dataUrl: "", at: "" };
+  /* Per-pad lock. A locked pad ignores touches; Clear / Re-sign are disabled. Saved with the sheet. */
+  const sigLocked = { daily: false, oil: false };
   const pads = {};
 
   function pad2(n) { return String(n).padStart(2, "0"); }
@@ -2202,8 +2223,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       formRev: "SE2A November 2025",
       aircraftType: "C212-400", registration: "", date: "",
       dailyARN: "", oilARN: "",
-      dailySigDataUrl: "", dailySigAt: "",
-      oilSigDataUrl: "", oilSigAt: "",
+      dailySigDataUrl: "", dailySigAt: "", dailySigLocked: false,
+      oilSigDataUrl: "", oilSigAt: "", oilSigLocked: false,
       oilUplift1: "", oilUplift2: "",
       sectors: Array.from({ length: SECTOR_COUNT }, (_, i) => emptySector(i)),
       cyclesSheet1: "", cyclesSheet2: "",
@@ -2226,12 +2247,19 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     };
   }
 
-  function sectorHasData(s) {
+  function sectorHasOtherData(s) {
     if (!s) return false;
-    const keys = ["from", "to", "cyc1", "cyc2", "blockStart", "blockStop", "takeOff", "land",
+    const keys = ["to", "cyc1", "cyc2", "blockStart", "blockStop", "takeOff", "land",
       "captain", "fo", "landings", "pax", "fuelAdded", "fuelStart", "fuelShutdown"];
     if (keys.some(k => s[k] !== "" && s[k] != null)) return true;
     return !!(s.captainPF || s.foPF);
+  }
+
+  function sectorHasData(s) {
+    if (!s) return false;
+    if (sectorHasOtherData(s)) return true;
+    /* A From that was only auto-filled from the previous To is not data on its own. */
+    return String(s.from == null ? "" : s.from).trim() !== "" && s.fromManual !== false;
   }
 
   function timeInWindow(t, start, stop) {
@@ -2386,40 +2414,222 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return rec;
   }
 
-  function loadNextSerialMap() {
-    let map = {};
-    try { map = JSON.parse(localStorage.getItem(LS.nextByAc) || "{}") || {}; } catch (e) { map = {}; }
-    return map;
+
+
+
+
+  /* ---------- sheet numbers: "VHA 2026-0001" ----------
+     <rego letters> <UTC year of the sheet date>-<4-digit counter per aircraft per year>.
+     VHA = SND3 / VH-VHA, VHB = SND4 / VH-VHB. The counter restarts at 0001 each year and is never reused. */
+  const SERIAL_RE = /^([A-Z]{3})\s*(\d{4})\s*-\s*(\d{1,4})$/;
+
+  function pad4(n) { return String(n).padStart(4, "0"); }
+
+  function serialTagFor(aircraftId) {
+    const a = aircraftById(aircraftId);
+    return a ? a.rego : "";
   }
 
-  function saveNextSerialMap(map) {
-    localStorage.setItem(LS.nextByAc, JSON.stringify(map));
+  function formatSerial(aircraftId, year, n) {
+    return serialTagFor(aircraftId) + " " + year + "-" + pad4(n);
   }
 
-  function maxSerialForAircraft(id) {
+  function parseSerial(v) {
+    const m = SERIAL_RE.exec(String(v == null ? "" : v).trim().toUpperCase());
+    return m ? { tag: m[1], year: parseInt(m[2], 10), n: parseInt(m[3], 10) } : null;
+  }
+
+  /* Sort key within one aircraft: year, then counter. */
+  function serialKey(v) {
+    const p = parseSerial(v);
+    return p ? p.year * 10000 + p.n : null;
+  }
+
+  function isLegacySerial(v) {
+    return /^\d+$/.test(String(v == null ? "" : v).trim());
+  }
+
+  function yearOfDate(iso) {
+    const m = /^(\d{4})-\d{2}-\d{2}/.exec(String(iso || ""));
+    return m ? parseInt(m[1], 10) : parseInt(todayISO().slice(0, 4), 10);
+  }
+
+  function loadLegacyMap() {
+    try { return JSON.parse(localStorage.getItem(LS.legacySerials) || "{}") || {}; } catch (e) { return {}; }
+  }
+
+  function saveLegacyMap(m) {
+    localStorage.setItem(LS.legacySerials, JSON.stringify(m));
+  }
+
+  /* Old numeric serial -> new format. A mapping recorded when this device was migrated wins;
+     otherwise first serial of the aircraft (1000 / 2000) is 0001, the next 0002, and so on. */
+  function legacyToSerial(raw, aircraftId, dateISO) {
+    const a = aircraftById(aircraftId);
+    const num = parseInt(raw, 10);
+    if (!a || !Number.isFinite(num)) return String(raw == null ? "" : raw).trim();
+    const mapped = loadLegacyMap()[aircraftId + "|" + num];
+    if (mapped) return mapped;
+    const seq = num >= a.startSerial ? (num - a.startSerial + 1) : num;
+    return formatSerial(aircraftId, yearOfDate(toISODate(dateISO) || dateISO), Math.min(Math.max(seq, 1), 9999));
+  }
+
+  /* Accepts "VHA 2026-0001", "vha2026-1", or an old numeric serial. */
+  function canonSerial(raw, aircraftId, dateISO) {
+    const t = String(raw == null ? "" : raw).trim();
+    if (!t) return "";
+    const p = parseSerial(t);
+    if (p) return p.tag + " " + p.year + "-" + pad4(p.n);
+    if (isLegacySerial(t)) return legacyToSerial(t, aircraftId, dateISO);
+    return t;
+  }
+
+  function loadSeqMap() {
+    try { return JSON.parse(localStorage.getItem(LS.nextSeq) || "{}") || {}; } catch (e) { return {}; }
+  }
+
+  function setNextSeq(aircraftId, year, n) {
+    const map = loadSeqMap();
+    map[aircraftId + "|" + year] = n;
+    localStorage.setItem(LS.nextSeq, JSON.stringify(map));
+  }
+
+  function maxSeqFor(aircraftId, year, exceptUuid) {
     let max = 0;
     function consider(r) {
-      if (!r || !sameAircraft(r.aircraftId || "", id || "")) return;
-      const n = parseInt(r.serial, 10);
-      if (Number.isFinite(n) && n > max) max = n;
+      if (!r || !sameAircraft(r.aircraftId || "", aircraftId || "")) return;
+      if (exceptUuid && r.uuid === exceptUuid) return;
+      const p = parseSerial(r.serial);
+      if (p && p.year === year && p.n > max) max = p.n;
     }
     loadRecords().forEach(consider);
     try { consider(JSON.parse(localStorage.getItem(LS.draft) || "null")); } catch (e) {}
     return max;
   }
 
-  function getNextSerial(aircraftId) {
-    const a = aircraftById(aircraftId);
-    const start = a ? a.startSerial : 1;
-    const map = loadNextSerialMap();
-    const v = parseInt(map[aircraftId || ""] || "", 10);
-    return Number.isFinite(v) && v > 0 ? v : start;
+  function getNextSeq(aircraftId, year, exceptUuid) {
+    const v = parseInt(loadSeqMap()[aircraftId + "|" + year], 10);
+    return Math.max(Number.isFinite(v) && v > 0 ? v : 1, maxSeqFor(aircraftId, year, exceptUuid) + 1);
   }
 
-  function setNextSerial(aircraftId, n) {
-    const map = loadNextSerialMap();
-    map[aircraftId || ""] = n;
-    saveNextSerialMap(map);
+  function nextUnusedSeq(aircraftId, year, minN, exceptUuid) {
+    let n = Number.isFinite(minN) && minN >= 1 ? minN : 1;
+    const taken = {};
+    recordsForAircraft(aircraftId).forEach(function (r) {
+      if (exceptUuid && r.uuid === exceptUuid) return;
+      const p = parseSerial(r.serial);
+      if (p && p.year === year) taken[p.n] = true;
+    });
+    while (taken[n]) n++;
+    return n;
+  }
+
+  function newSerial(aircraftId, year, exceptUuid) {
+    if (!aircraftById(aircraftId)) return "";
+    return formatSerial(aircraftId, year, nextUnusedSeq(aircraftId, year, getNextSeq(aircraftId, year, exceptUuid), exceptUuid));
+  }
+
+  /* A draft that moves to another year or aircraft hands its number back if nothing else has taken the one after it. */
+  function releaseSerial(serial, aircraftId) {
+    const p = parseSerial(serial);
+    if (!p || !aircraftById(aircraftId)) return;
+    const k = aircraftId + "|" + p.year;
+    const map = loadSeqMap();
+    if (parseInt(map[k], 10) === p.n + 1) setNextSeq(aircraftId, p.year, p.n);
+  }
+
+  /* The next free number after this serial in the same year. */
+  function bumpSerial(serial, aircraftId, dateISO) {
+    const p = parseSerial(serial);
+    const year = p ? p.year : yearOfDate(dateISO);
+    return formatSerial(aircraftId, year, nextUnusedSeq(aircraftId, year, p ? p.n + 1 : 1));
+  }
+
+  function noteSerialUsed(serial, aircraftId) {
+    const p = parseSerial(serial);
+    if (!p || !aircraftById(aircraftId)) return;
+    setNextSeq(aircraftId, p.year, nextUnusedSeq(aircraftId, p.year, Math.max(getNextSeq(aircraftId, p.year), p.n + 1)));
+  }
+
+  /* How a serial follows the previous one: ok | gap | before */
+  function serialFollows(prevSerial, curSerial, aircraftId) {
+    const a = parseSerial(prevSerial), b = parseSerial(curSerial);
+    if (!a || !b) return { state: "unknown" };
+    if (b.year === a.year) {
+      if (b.n === a.n + 1) return { state: "ok" };
+      if (b.n > a.n + 1) return { state: "gap", expected: formatSerial(aircraftId, a.year, a.n + 1) };
+      return { state: "before" };
+    }
+    if (b.year > a.year) {
+      if (b.n === 1) return { state: "ok", newYear: true };
+      return { state: "gap", expected: formatSerial(aircraftId, b.year, 1) };
+    }
+    return { state: "before" };
+  }
+
+  function rewriteRecordSerial(r, ns) {
+    const old = r.serial;
+    if (old === ns) return false;
+    r.serial = ns;
+    if (r.filedSnapshot && String(r.filedSnapshot.serial) === String(old)) r.filedSnapshot.serial = ns;
+    if (Array.isArray(r.amendments)) {
+      r.amendments.forEach(function (a) { if (a && String(a.serial) === String(old)) a.serial = ns; });
+    }
+    return true;
+  }
+
+  /* One-off migration of this device's saved sheets from numeric serials (SND3 1000..., SND4 2000...)
+     to "VHA 2026-0001". Per aircraft and per UTC year, in old serial order, counting from 0001. */
+  function migrateSerials() {
+    const arr = loadRecords();
+    const map = loadLegacyMap();
+    let changed = false, mapChanged = false;
+    const used = {};
+    arr.forEach(function (r) { if (r && parseSerial(r.serial)) used[r.aircraftId + "|" + canonSerial(r.serial)] = true; });
+    const counters = {};
+    function takeNext(acId, year) {
+      const k = acId + "|" + year;
+      let n = counters[k] || 1;
+      while (used[acId + "|" + formatSerial(acId, year, n)]) n++;
+      counters[k] = n + 1;
+      used[acId + "|" + formatSerial(acId, year, n)] = true;
+      return formatSerial(acId, year, n);
+    }
+    const byAc = {};
+    arr.forEach(function (r) {
+      if (r && isLegacySerial(r.serial) && aircraftById(r.aircraftId)) (byAc[r.aircraftId] = byAc[r.aircraftId] || []).push(r);
+    });
+    Object.keys(byAc).forEach(function (acId) {
+      byAc[acId].sort(function (a, b) {
+        return (parseInt(a.serial, 10) - parseInt(b.serial, 10)) ||
+          String(a.submittedAt || a.savedAt || "").localeCompare(String(b.submittedAt || b.savedAt || ""));
+      });
+      byAc[acId].forEach(function (r) {
+        const num = parseInt(r.serial, 10);
+        const mk = acId + "|" + num;
+        let ns = map[mk];
+        if (!ns || ns.indexOf(String(yearOfDate(r.date))) < 0) {
+          ns = takeNext(acId, yearOfDate(r.date));
+          if (!map[mk]) { map[mk] = ns; mapChanged = true; }
+        }
+        if (rewriteRecordSerial(r, ns)) changed = true;
+      });
+    });
+    if (changed) saveRecords(arr);
+    if (mapChanged) saveLegacyMap(map);
+    try {
+      const draft = JSON.parse(localStorage.getItem(LS.draft) || "null");
+      if (draft && typeof draft === "object" && isLegacySerial(draft.serial)) {
+        const acId = draft.aircraftId || inferAircraftId(draft);
+        if (aircraftById(acId)) {
+          const hit = arr.filter(function (r) { return r.uuid && r.uuid === draft.uuid; })[0];
+          const ns = hit && parseSerial(hit.serial) ? hit.serial : legacyToSerial(draft.serial, acId, draft.date);
+          rewriteRecordSerial(draft, ns);
+          localStorage.setItem(LS.draft, JSON.stringify(draft));
+        }
+      }
+    } catch (e) {}
+    return changed;
   }
 
   function migrateRecordStamps(r) {
@@ -2473,17 +2683,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         if (dChanged) localStorage.setItem(LS.draft, JSON.stringify(draft));
       }
     } catch (e) {}
-    const map = loadNextSerialMap();
-    let mapChanged = false;
-    AIRCRAFT.forEach(function (a) {
-      if (!Number.isFinite(parseInt(map[a.id], 10))) {
-        const mx = maxSerialForAircraft(a.id);
-        map[a.id] = mx ? Math.max(a.startSerial, mx + 1) : a.startSerial;
-        mapChanged = true;
-      }
-    });
-    if (mapChanged) saveNextSerialMap(map);
-    return arr;
+    migrateSerials();
+    return loadRecords();
   }
 
   function fillAircraftSelects() {
@@ -2508,30 +2709,17 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   function serialTaken(serial, exceptUuid, aircraftId) {
+    const want = canonSerial(serial, aircraftId, "");
     return loadRecords().some(function (r) {
-      return String(r.serial) === String(serial)
+      return canonSerial(r.serial, r.aircraftId, r.date) === want
         && sameAircraft(r.aircraftId || "", aircraftId || "")
         && r.uuid !== exceptUuid
         && (r.status === "submitted" || r.status === "amended");
     });
   }
 
-  function nextUnusedSerial(aircraftId, minVal) {
-    let n = minVal;
-    if (!Number.isFinite(n) || n < 1) {
-      const a = aircraftById(aircraftId);
-      n = a ? a.startSerial : 1;
-    }
-    const taken = {};
-    recordsForAircraft(aircraftId).forEach(function (r) {
-      if (r.serial !== "" && r.serial != null) taken[String(r.serial)] = true;
-    });
-    while (taken[String(n)]) n++;
-    return n;
-  }
-
   function previousSheetFor(rec) {
-    const serial = parseInt(rec && rec.serial, 10);
+    const key = serialKey(rec && rec.serial);
     const ac = rec && rec.aircraftId || "";
     const arr = loadRecords().filter(function (r) {
       return r && (r.status === "submitted" || r.status === "amended")
@@ -2539,11 +2727,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         && sameAircraft(r.aircraftId || "", ac);
     });
     const below = arr.filter(function (r) {
-      const s = parseInt(r.serial, 10);
-      return Number.isFinite(serial) && Number.isFinite(s) && s < serial;
+      const k = serialKey(r.serial);
+      return key != null && k != null && k < key;
     });
     if (!below.length) return null;
-    below.sort(function (a, b) { return (parseInt(b.serial, 10) || 0) - (parseInt(a.serial, 10) || 0); });
+    below.sort(function (a, b) { return (serialKey(b.serial) || 0) - (serialKey(a.serial) || 0); });
     return below[0];
   }
 
@@ -2590,17 +2778,16 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       items.push({ ok: null, text: "No previous " + acName + " sheet in this device’s history. Import the last exported Excel or JSON to seed continuity checks.", kind: "info" });
       return { ok: true, noPrevious: true, items: items, notes: "No previous " + acName + " sheet in this device's history.", fields: fields, prev: null };
     }
-    const prevSerial = parseInt(prev.serial, 10);
-    const curSerial = parseInt(rec.serial, 10);
-    if (!Number.isFinite(curSerial) || !Number.isFinite(prevSerial)) {
+    const follow = serialFollows(prev.serial, rec.serial, rec.aircraftId);
+    if (follow.state === "unknown") {
       items.push({ ok: false, text: "Serial " + (rec.serial || "—") + " cannot be compared with previous serial " + (prev.serial || "—"), kind: "bad" });
     } else if (serialTaken(rec.serial, rec.uuid, rec.aircraftId)) {
       items.push({ ok: false, text: "Serial " + rec.serial + " is a duplicate of a " + aircraftLabel(rec.aircraftId) + " sheet already in history", kind: "bad", field: "serial" });
       fields.push("serial");
-    } else if (curSerial === prevSerial + 1) {
-      items.push({ ok: true, text: "Serial " + rec.serial + " follows " + prev.serial + " (" + aircraftLabel(rec.aircraftId) + ")", kind: "ok" });
-    } else if (curSerial > prevSerial + 1) {
-      items.push({ ok: false, text: "Serial gap: " + rec.serial + " does not follow " + prev.serial + " (expected " + (prevSerial + 1) + " for " + aircraftLabel(rec.aircraftId) + ")", kind: "bad", field: "serial" });
+    } else if (follow.state === "ok") {
+      items.push({ ok: true, text: "Serial " + rec.serial + " follows " + prev.serial + " (" + aircraftLabel(rec.aircraftId) + ")" + (follow.newYear ? " — new year, counter restarts at 0001" : ""), kind: "ok" });
+    } else if (follow.state === "gap") {
+      items.push({ ok: false, text: "Serial gap: " + rec.serial + " does not follow " + prev.serial + " (expected " + follow.expected + " for " + aircraftLabel(rec.aircraftId) + ")", kind: "bad", field: "serial" });
       fields.push("serial");
     } else {
       items.push({ ok: false, text: "Serial " + rec.serial + " is not after previous serial " + prev.serial, kind: "bad", field: "serial" });
@@ -2756,18 +2943,22 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   function fileBase(rec) {
     const ac = aircraftById(rec.aircraftId);
-    const tag = ac ? ac.id : "UNASSIGNED";
-    return "SE2A_" + tag + "_" + (rec.serial || "DRAFT") + "_" + (rec.date || "undated");
+    const sp = String(rec.serial || "").trim().replace(/\s+/g, "_");
+    const mid = parseSerial(rec.serial) ? sp : ((ac ? ac.rego : "UNASSIGNED") + "_" + (sp || "DRAFT"));
+    return "SE2A_" + mid + "_" + (rec.date || "undated");
   }
 
   function allFileBase(records) {
     const parts = [];
-    AIRCRAFT.forEach(function (a) {
-      const serials = records.filter(function (r) { return r.aircraftId === a.id && r.serial; }).map(function (r) { return r.serial; });
-      if (serials.length) parts.push(a.id + "_" + serials[0] + (serials.length > 1 ? "-" + serials[serials.length - 1] : ""));
-    });
-    const un = records.filter(function (r) { return !aircraftById(r.aircraftId) && r.serial; }).map(function (r) { return r.serial; });
-    if (un.length) parts.push("UNASSIGNED_" + un[0] + (un.length > 1 ? "-" + un[un.length - 1] : ""));
+    function span(tag, list) {
+      const ids = list.filter(function (r) { return r.serial; }).slice().sort(function (a, b) {
+        return (serialKey(a.serial) || 0) - (serialKey(b.serial) || 0);
+      }).map(function (r) { return String(r.serial).replace(/^[A-Z]{3}\s+/, "").replace(/\s+/g, "_"); });
+      if (!ids.length) return;
+      parts.push(tag + "_" + ids[0] + (ids.length > 1 ? "_to_" + ids[ids.length - 1] : ""));
+    }
+    AIRCRAFT.forEach(function (a) { span(a.rego, records.filter(function (r) { return r.aircraftId === a.id; })); });
+    span("UNASSIGNED", records.filter(function (r) { return !aircraftById(r.aircraftId); }));
     return "SE2A_All_" + (parts.join("_") || "NA") + "_" + todayISO();
   }
 
@@ -2902,13 +3093,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const c = this.canvas, self = this;
     c.style.touchAction = "none";
     c.addEventListener("pointerdown", function (ev) {
+      if (self.locked) return; /* locked: ignore touches so stray strokes cannot change the signature */
       ev.preventDefault();
       c.setPointerCapture(ev.pointerId);
       self.drawing = true;
       self._last = self._pos(ev);
     });
     c.addEventListener("pointermove", function (ev) {
-      if (!self.drawing) return;
+      if (self.locked || !self.drawing) return;
       ev.preventDefault();
       const p = self._pos(ev);
       const last = self._last || p;
@@ -2945,7 +3137,22 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     updateSigStamps();
     scheduleSave();
   };
-  SigPad.prototype.clear = function () {
+  SigPad.prototype.setLocked = function (on) {
+    this.locked = !!on && !!this.hasInk; /* only a signed pad can be locked */
+    sigLocked[this.key] = this.locked;
+    this.drawing = false;
+    this._last = null;
+    this.canvas.style.touchAction = this.locked ? "auto" : "none";
+    if (this.wrap) this.wrap.classList.toggle("is-locked", this.locked);
+    updateSigStamps();
+  };
+  SigPad.prototype.clear = function (force) {
+    if (this.locked && !force) return;
+    this._resizeGen = (this._resizeGen || 0) + 1; /* drop any older image still decoding */
+    this.locked = false;
+    sigLocked[this.key] = false;
+    this.canvas.style.touchAction = "none";
+    if (this.wrap) this.wrap.classList.remove("is-locked");
     const { w, h } = this._cssSize();
     this.ctx.fillStyle = "#ffffff";
     this.ctx.fillRect(0, 0, w, h);
@@ -2956,7 +3163,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     updateSigStamps();
     scheduleSave();
   };
-  SigPad.prototype.load = function (url, at) {
+  SigPad.prototype.load = function (url, at, locked) {
+    this._resizeGen = (this._resizeGen || 0) + 1; /* an older image still decoding must not paint over this sheet */
+    this.locked = false;
     const { w, h } = this._cssSize();
     this.ctx.fillStyle = "#ffffff";
     this.ctx.fillRect(0, 0, w, h);
@@ -2968,8 +3177,20 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       this._drawUrl(url, true, this._resizeGen);
     }
     this._setInkClass();
-    updateSigStamps();
+    this.setLocked(!!locked && !!url);
   };
+
+  /* A new or Next sheet never inherits a signature: blank pads, unlocked. */
+  function resetSignaturePads() {
+    ["daily", "oil"].forEach(function (k) {
+      if (pads[k]) pads[k].load("", "", false);
+    });
+    dailySig = { dataUrl: "", at: "" };
+    oilSig = { dataUrl: "", at: "" };
+    sigLocked.daily = false;
+    sigLocked.oil = false;
+    updateSigStamps();
+  }
 
   function resizeSignaturePads() {
     const jobs = [];
@@ -2979,10 +3200,24 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   function updateSigStamps() {
-    const d = document.getElementById("sig-daily-stamp");
-    const o = document.getElementById("sig-oil-stamp");
-    if (d) d.textContent = dailySig.at ? ("Signed " + (toUTCStamp(dailySig.at) || dailySig.at)) : "";
-    if (o) o.textContent = oilSig.at ? ("Signed " + (toUTCStamp(oilSig.at) || oilSig.at)) : "";
+    [["daily", dailySig], ["oil", oilSig]].forEach(function (pair) {
+      const k = pair[0], sig = pair[1];
+      const el = document.getElementById("sig-" + k + "-stamp");
+      const locked = !!sigLocked[k];
+      if (el) el.textContent = sig.at ? ("Signed " + (toUTCStamp(sig.at) || sig.at) + (locked ? " · locked" : "")) : "";
+      const has = !!(sig.dataUrl || (pads[k] && pads[k].hasInk));
+      const lock = document.querySelector('[data-sig-lock="' + k + '"]');
+      if (lock) {
+        lock.textContent = locked ? "Unlock" : "Lock";
+        lock.disabled = !has && !locked;
+        lock.classList.toggle("is-on", locked);
+        lock.setAttribute("aria-pressed", locked ? "true" : "false");
+      }
+      const clr = document.querySelector('[data-sig-clear="' + k + '"]');
+      const rs = document.querySelector('[data-sig-resign="' + k + '"]');
+      if (clr) clr.disabled = locked;
+      if (rs) rs.disabled = locked;
+    });
   }
 
   /* ---------- form I/O ---------- */
@@ -3098,6 +3333,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     rec.dailySigAt = dailySig.at;
     rec.oilSigDataUrl = oilSig.dataUrl;
     rec.oilSigAt = oilSig.at;
+    rec.dailySigLocked = !!(sigLocked.daily && dailySig.dataUrl);
+    rec.oilSigLocked = !!(sigLocked.oil && oilSig.dataUrl);
     document.querySelectorAll("[data-f]").forEach(function (el) {
       const k = el.getAttribute("data-f");
       if (el.type === "checkbox") rec[k] = el.checked;
@@ -3166,7 +3403,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         else el.value = s[k] == null ? "" : s[k];
       });
     });
-    sectorFromManual = (rec.sectors || []).map(function (s) { return sectorFromIsManual(s); });
+    sectorFromManual = (rec.sectors || []).map(function (s) { return sectorFromIsManual(s, rec.status); });
     while (sectorFromManual.length < SECTOR_COUNT) sectorFromManual.push(false);
     [["1", rec.trend1], ["2", rec.trend2]].forEach(function (pair) {
       const t = pair[1] || {};
@@ -3174,10 +3411,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         el.value = t[el.getAttribute("data-k")] == null ? "" : t[el.getAttribute("data-k")];
       });
     });
-    if (pads.daily) pads.daily.load(rec.dailySigDataUrl || "", rec.dailySigAt || "");
-    else { dailySig = { dataUrl: rec.dailySigDataUrl || "", at: rec.dailySigAt || "" }; }
-    if (pads.oil) pads.oil.load(rec.oilSigDataUrl || "", rec.oilSigAt || "");
-    else { oilSig = { dataUrl: rec.oilSigDataUrl || "", at: rec.oilSigAt || "" }; }
+    if (pads.daily) pads.daily.load(rec.dailySigDataUrl || "", rec.dailySigAt || "", !!rec.dailySigLocked);
+    else { dailySig = { dataUrl: rec.dailySigDataUrl || "", at: rec.dailySigAt || "" }; sigLocked.daily = !!rec.dailySigLocked && !!rec.dailySigDataUrl; }
+    if (pads.oil) pads.oil.load(rec.oilSigDataUrl || "", rec.oilSigAt || "", !!rec.oilSigLocked);
+    else { oilSig = { dataUrl: rec.oilSigDataUrl || "", at: rec.oilSigAt || "" }; sigLocked.oil = !!rec.oilSigLocked && !!rec.oilSigDataUrl; }
     updateSigStamps();
     validateTimes();
     syncing = false;
@@ -3198,7 +3435,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     recalc(rec);
     syncing = true;
     rec.sectors.forEach(function (s, i) {
-      if (!sectorFromIsManual(s)) setSectorVal(i, "from", s.from);
+      if (!sectorFromIsManual(s, currentStatus)) setSectorVal(i, "from", s.from);
     });
     if (!overrideOn) {
       rec.sectors.forEach(function (s, i) {
@@ -3357,6 +3594,52 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   /* ---------- persistence ---------- */
   let saveTimer = null;
+  /* "Next sector": jump to the next empty sector row and put the previous sector's To in From.
+     From is set without marking it as typed, so it stays overwritable and keeps following the previous To. */
+  function sectorRowInUse(rec, i) {
+    const s = rec.sectors[i];
+    if (!s) return false;
+    const keys = ["to", "cyc1", "cyc2", "blockStart", "blockStop", "takeOff", "land",
+      "captain", "fo", "landings", "pax", "fuelAdded", "fuelStart", "fuelShutdown"];
+    if (keys.some(function (k) { return s[k] !== "" && s[k] != null; })) return true;
+    if (s.captainPF || s.foPF) return true;
+    return sectorFromManual[i] && String(s.from || "").trim() !== "";
+  }
+
+  function goNextSector() {
+    const rec = readForm();
+    let i = 0;
+    while (i < SECTOR_COUNT && sectorRowInUse(rec, i)) i++;
+    if (i >= SECTOR_COUNT) { toast("All " + SECTOR_COUNT + " sector rows are in use"); return; }
+    const focusEl = function (idx, k) {
+      const el = document.querySelector('[data-s="' + idx + '"][data-k="' + k + '"]');
+      if (el) { try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { el.scrollIntoView(); } el.focus(); }
+    };
+    if (i > 0) {
+      const prevTo = normalizePort(rec.sectors[i - 1].to);
+      if (!prevTo) { toast("Enter the To airport for sector " + i + " first"); focusEl(i - 1, "to"); return; }
+      if (!confirmAmendIfNeeded()) return;
+      sectorFromManual[i] = false;
+      setSectorVal(i, "from", prevTo);
+      liveRecalc();
+      scheduleSave();
+      focusEl(i, "to");
+      toast("Sector " + (i + 1) + ": From " + prevTo);
+    } else {
+      focusEl(0, "from");
+    }
+  }
+
+  /* New sheet: the first departure is where the previous sheet ended (still overwritable). */
+  function prefillFirstFrom(prev) {
+    const secs = (prev && prev.sectors) || [];
+    let last = "";
+    for (let i = 0; i < secs.length; i++) if (secs[i] && normalizePort(secs[i].to)) last = normalizePort(secs[i].to);
+    if (!last) return;
+    sectorFromManual[0] = false;
+    setSectorVal(0, "from", last);
+  }
+
   function scheduleSave() {
     if (syncing) return;
     if (currentStatus === "submitted" && !amendArmed) {
@@ -3397,12 +3680,18 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return String(v == null ? "" : v).trim().toUpperCase();
   }
 
-  function sectorFromIsManual(s) {
+  function sectorFromIsManual(s, status) {
     if (!s) return false;
-    if (s.fromManual === true) return true;
-    if (s.fromManual === false) return false;
-    // Legacy records have no fromManual flag: never invent or overwrite From.
-    return true;
+    const filed = status === "submitted" || status === "amended";
+    const hasFrom = String(s.from == null ? "" : s.from).trim() !== "";
+    if (filed) {
+      /* A filed sheet is never rewritten behind the pilot's back: only a From that was auto-filled follows. */
+      return s.fromManual !== false;
+    }
+    /* Drafts: an empty From always follows the previous To (older drafts had every row flagged as typed,
+       so empty rows never auto-filled). A From the pilot typed stays until it is cleared. */
+    if (!hasFrom) return false;
+    return s.fromManual !== false;
   }
 
   function applyFromAutofill(rec) {
@@ -3410,7 +3699,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     for (let i = 1; i < sectors.length; i++) {
       const s = sectors[i];
       if (!s) continue;
-      if (sectorFromIsManual(s)) continue;
+      if (sectorFromIsManual(s, rec.status)) continue;
       const prevTo = normalizePort(sectors[i - 1] && sectors[i - 1].to);
       s.from = prevTo;
       s.fromManual = false;
@@ -3532,8 +3821,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   function serialValue(r) {
-    const n = parseInt(r && r.serial, 10);
-    return Number.isFinite(n) ? n : null;
+    return serialKey(r && r.serial);
   }
 
   function historyBySerial(aircraftId) {
@@ -3561,8 +3849,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   function previousHistorySheet(serial, aircraftId, exceptUuid) {
     const arr = historyExceptCurrent(aircraftId, exceptUuid);
-    const n = parseInt(serial, 10);
-    if (!Number.isFinite(n)) {
+    const n = serialKey(serial);
+    if (n == null) {
       /* A new unsaved draft may not have a serial yet — Previous should open the latest sheet for this aircraft. */
       return arr.length ? arr[arr.length - 1] : null;
     }
@@ -3572,8 +3860,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   function nextHistorySheet(serial, aircraftId, exceptUuid) {
     const arr = historyExceptCurrent(aircraftId, exceptUuid);
-    const n = parseInt(serial, 10);
-    if (!Number.isFinite(n)) return arr.length ? arr[0] : null;
+    const n = serialKey(serial);
+    if (n == null) return arr.length ? arr[0] : null;
     const above = arr.filter(function (r) { return serialValue(r) > n; });
     return above.length ? above[0] : null;
   }
@@ -3629,14 +3917,18 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (!confirmContinuity(rec, opts)) return;
     if (!rec.uuid) rec.uuid = uuid();
     const ac = rec.aircraftId;
-    if (!rec.serial) {
-      rec.serial = String(nextUnusedSerial(ac, getNextSerial(ac)));
-      document.getElementById("f-serial").value = rec.serial;
+    if (!isFiledStatus(rec.status) && !rec.submittedAt) {
+      const p0 = parseSerial(rec.serial);
+      const y0 = yearOfDate(rec.date);
+      if (!rec.serial || !p0 || p0.year !== y0 || p0.tag !== serialTagFor(ac)) rec.serial = newSerial(ac, y0);
+    } else {
+      rec.serial = canonSerial(rec.serial, ac, rec.date);
     }
+    document.getElementById("f-serial").value = rec.serial;
     if (serialTaken(rec.serial, rec.uuid, ac)) {
-      const bumped = nextUnusedSerial(ac, (parseInt(rec.serial, 10) || getNextSerial(ac)) + 1);
+      const bumped = bumpSerial(rec.serial, ac, rec.date);
       if (!opts.force && !confirm("Serial " + rec.serial + " is already in " + aircraftLabel(ac) + " history and cannot be reused. Use the next free serial " + bumped + "?")) return;
-      rec.serial = String(bumped);
+      rec.serial = bumped;
       document.getElementById("f-serial").value = rec.serial;
       recalc(rec);
     }
@@ -3656,8 +3948,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     amendedAt = rec.amendedAt || amendedAt;
     currentAmendments = rec.amendments || [];
     currentFiledSnapshot = rec.filedSnapshot || currentFiledSnapshot;
-    const next = nextUnusedSerial(ac, Math.max(getNextSerial(ac), (parseInt(rec.serial, 10) || 0) + 1));
-    setNextSerial(ac, next);
+    noteSerialUsed(rec.serial, ac);
     localStorage.setItem(LS.draft, JSON.stringify(rec));
     writeForm(rec);
     liveRecalc();
@@ -3695,20 +3986,20 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
     filed = recalc(readForm());
     const ac = filed.aircraftId;
-    const prevSerial = parseInt(filed.serial, 10) || getNextSerial(ac);
     const fresh = emptyRecord();
     fresh.uuid = uuid();
     fresh.aircraftId = ac;
     applyAircraftFlags(fresh);
     fresh.registration = filed.registration || (aircraftById(ac) ? "VH-" + aircraftById(ac).rego : "");
-    fresh.serial = String(nextUnusedSerial(ac, prevSerial + 1));
     fresh.date = filed.date || todayISO();
+    fresh.serial = newSerial(ac, yearOfDate(fresh.date));
     fresh.aircraftType = filed.aircraftType || "C212-400";
     writeForm(fresh);
+    resetSignaturePads();
     const carry = (opts.carryForward !== undefined) ? !!opts.carryForward : (opts.force ? true : confirm("Carry forward totals from " + aircraftLabel(ac) + " serial " + filed.serial + " into the C/Forward fields?\n\nOK = yes (usual next-sheet behaviour). Cancel = start with blank C/Forward fields."));
-    if (carry) applyCarryForward(filed);
+    if (carry) { applyCarryForward(filed); prefillFirstFrom(filed); liveRecalc(); }
     else liveRecalc();
-    setNextSerial(ac, nextUnusedSerial(ac, (parseInt(fresh.serial, 10) || 0) + 1));
+    noteSerialUsed(fresh.serial, ac);
     saveDraft(true);
     updateNav();
     toast("Started " + aircraftLabel(ac) + " serial " + fresh.serial + (carry ? " with totals carried forward" : ""));
@@ -3738,15 +4029,16 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     rec.aircraftId = ac;
     applyAircraftFlags(rec);
     if (ac && aircraftById(ac)) rec.registration = "VH-" + aircraftById(ac).rego;
-    rec.serial = ac ? String(nextUnusedSerial(ac, getNextSerial(ac))) : "";
     rec.date = todayISO();
+    rec.serial = ac ? newSerial(ac, yearOfDate(rec.date)) : "";
     rec.aircraftType = "C212-400";
     writeForm(rec);
+    resetSignaturePads();
     if (prev) {
       const shouldCarry = Object.prototype.hasOwnProperty.call(opts, "carryForward")
         ? !!opts.carryForward
         : confirm("Carry forward totals from " + aircraftLabel(prev.aircraftId) + " serial " + (prev.serial || prev.uuid) + " into the C/Forward fields?");
-      if (shouldCarry) applyCarryForward(prev);
+      if (shouldCarry) { applyCarryForward(prev); prefillFirstFrom(prev); liveRecalc(); }
     }
     saveDraft(true);
     return readForm();
@@ -3759,7 +4051,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     });
     if (!arr.length) return null;
     arr.sort(function (a, b) {
-      const sa = parseInt(a.serial, 10) || 0, sb = parseInt(b.serial, 10) || 0;
+      const sa = serialKey(a.serial) || 0, sb = serialKey(b.serial) || 0;
       if (sa !== sb) return sb - sa;
       return String(b.submittedAt || "").localeCompare(String(a.submittedAt || ""));
     });
@@ -3876,13 +4168,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const rows = [
       ["Skytraders Flight Record Sheet SE2A — Excel log"],
       [],
-      ["Form", "SE2A (revision November 2025). Export files are prefixed SE2A_ and include the aircraft (e.g. SE2A_SND3_1000_2026-11-11)."]
+      ["Form", "SE2A (revision November 2025). Export files are prefixed SE2A_ and are named by sheet number and UTC date (e.g. SE2A_VHA_2026-0001_2026-11-11)."]
     ];
     AIRCRAFT.forEach(function (a) {
-      rows.push([a.id + " Sheets / " + a.id + " Sectors / " + a.id + " Amendments", "Rows for " + a.id + " (VH-" + a.rego + "). Serials start at " + a.startSerial + " and increment independently of other aircraft. The Amendments tab lists every field changed after a sheet was submitted."]);
+      rows.push([a.id + " Sheets / " + a.id + " Sectors / " + a.id + " Amendments", "Rows for " + a.id + " (VH-" + a.rego + "). Sheet numbers look like " + a.rego + " 2026-0001: the counter starts at 0001 for each year (UTC date of the sheet) and is never reused. The Amendments tab lists every field changed after a sheet was submitted."]);
     });
     rows.push(
-      ["Signatures", "Signature images for daily and oil inspections, when present. Signed At is a UTC stamp (YYYY-MM-DDTHH:MMZ)."],
+      ["Signatures", "The daily and oil inspection signatures are pictures placed in the Daily / Oil Inspection Signature cells of each sheet's row on the Sheets tab, with a Signed stamp (UTC, YYYY-MM-DDTHH:MMZ) in the cell. The images are ignored when a workbook is imported."],
       ["Dates", "Flight dates are UTC calendar dates, stored as YYYY-MM-DD. File names and email subjects use the UTC flight date."],
       ["Times", "Block, flight and NOW times are UTC (HH:MM, 24-hour). A sector that crosses midnight UTC adds 24 hours to the duration. Continuity checks use the same UTC date and times."],
       ["System stamps", "Submitted, amended, saved and signed stamps are stored as UTC ISO times with a Z suffix (e.g. 2026-11-11T03:12Z)."],
@@ -3897,6 +4189,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     ws["!cols"] = [{ wch: 36 }, { wch: 110 }];
     return ws;
   }
+
+  const SIG_ROW_PT = 62;
 
   function sortRecords(records) {
     return records.slice().sort(function (a, b) {
@@ -3918,19 +4212,40 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return { sheetRows: sheetRows, sectorRows: sectorRows, amendmentRows: rowsForAmendments(recs), recs: recs };
   }
 
+  /* Taller rows and wider columns on the Sheets tab so the signature pictures fit. */
+  function sigColumnIndexes() {
+    return [SHEET_HEADERS.indexOf("Daily Inspection Signature"), SHEET_HEADERS.indexOf("Oil Inspection Signature")];
+  }
+
+  function applySignatureLayout(ws, recs) {
+    const cols = sigColumnIndexes();
+    cols.forEach(function (c) {
+      if (c >= 0 && ws["!cols"] && ws["!cols"][c]) ws["!cols"][c] = { wch: 30 };
+    });
+    const rowsDef = [];
+    recs.forEach(function (r, i) {
+      if (r.dailySigDataUrl || r.oilSigDataUrl) rowsDef[i + 1] = { hpt: SIG_ROW_PT };
+    });
+    if (rowsDef.length) ws["!rows"] = rowsDef;
+  }
+
   function buildWorkbook(records) {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, aboutSheet(), "About");
     AIRCRAFT.forEach(function (a) {
       const pack = rowsForAircraft(records, a.id);
-      XLSX.utils.book_append_sheet(wb, aoaToSheet(pack.sheetRows), a.id + " Sheets");
+      const wsSheets = aoaToSheet(pack.sheetRows);
+      applySignatureLayout(wsSheets, pack.recs);
+      XLSX.utils.book_append_sheet(wb, wsSheets, a.id + " Sheets");
       XLSX.utils.book_append_sheet(wb, aoaToSheet(pack.sectorRows), a.id + " Sectors");
       XLSX.utils.book_append_sheet(wb, aoaToSheet(pack.amendmentRows), a.id + " Amendments");
     });
     const un = records.filter(function (r) { return !aircraftById(r.aircraftId); });
     if (un.length) {
       const pack = rowsForAircraft(records, "");
-      XLSX.utils.book_append_sheet(wb, aoaToSheet(pack.sheetRows), "Unassigned Sheets");
+      const wsUn = aoaToSheet(pack.sheetRows);
+      applySignatureLayout(wsUn, pack.recs);
+      XLSX.utils.book_append_sheet(wb, wsUn, "Unassigned Sheets");
       XLSX.utils.book_append_sheet(wb, aoaToSheet(pack.sectorRows), "Unassigned Sectors");
       XLSX.utils.book_append_sheet(wb, aoaToSheet(pack.amendmentRows), "Unassigned Amendments");
     }
@@ -3951,6 +4266,16 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return arr;
   }
 
+  function pngSize(u8) {
+    if (!u8 || u8.length < 24) return null;
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    return { w: dv.getUint32(16), h: dv.getUint32(20) };
+  }
+
+  function escapeRegExp(t) { return String(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+  /* Post-process the SheetJS workbook: freeze the header row and place each signature as a real picture
+     in the Daily / Oil Inspection Signature cell of that sheet's row on the aircraft's Sheets tab. */
   async function embedSignatures(xlsxBlob, records) {
     if (typeof JSZip === "undefined") return xlsxBlob;
     const zip = await JSZip.loadAsync(await xlsxBlob.arrayBuffer());
@@ -3967,100 +4292,96 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
     const sheetPaths = Object.keys(zip.files).filter(function (path) {
       return /xl\/worksheets\/sheet\d+\.xml$/.test(path);
-    }).sort(function (a, b) {
-      return (parseInt((a.match(/sheet(\d+)/) || [])[1], 10) || 0) - (parseInt((b.match(/sheet(\d+)/) || [])[1], 10) || 0);
     });
     for (let si = 0; si < sheetPaths.length; si++) await freezeSheet(sheetPaths[si]);
-    const nextSheetNum = sheetPaths.reduce(function (m, path) {
-      return Math.max(m, parseInt((path.match(/sheet(\d+)/) || [])[1], 10) || 0);
-    }, 0) + 1;
-    const sigs = [];
-    records.forEach(function (r) {
-      if (r.dailySigDataUrl) sigs.push({ serial: r.serial, kind: "Daily Inspection", at: toUTCStamp(r.dailySigAt), data: dataUrlToUint8(r.dailySigDataUrl) });
-      if (r.oilSigDataUrl) sigs.push({ serial: r.serial, kind: "Oil Inspection", at: toUTCStamp(r.oilSigAt), data: dataUrlToUint8(r.oilSigDataUrl) });
+    const plain = function () { return zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }); };
+    const sigCols = sigColumnIndexes();
+    const targets = AIRCRAFT.map(function (a) { return { name: a.id + " Sheets", id: a.id }; });
+    if (records.some(function (r) { return !aircraftById(r.aircraftId); })) targets.push({ name: "Unassigned Sheets", id: "" });
+    const plan = [];
+    targets.forEach(function (t) {
+      const recs = rowsForAircraft(records, t.id).recs;
+      const pics = [];
+      recs.forEach(function (r, idx) {
+        [["dailySigDataUrl", sigCols[0]], ["oilSigDataUrl", sigCols[1]]].forEach(function (pair) {
+          if (!r[pair[0]] || pair[1] < 0) return;
+          const data = dataUrlToUint8(r[pair[0]]);
+          if (data) pics.push({ row: idx + 1, col: pair[1], data: data, size: pngSize(data), label: (pair[0] === "dailySigDataUrl" ? "Daily" : "Oil") + " signature " + r.serial });
+        });
+      });
+      if (pics.length) plan.push({ name: t.name, pics: pics });
     });
-    const usable = sigs.filter(function (s) { return s.data; });
+    if (!plan.length) return plain();
     try {
-      if (!usable.length) {
-        const outOnly = await zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-        return outOnly;
-      }
-      usable.forEach(function (s, i) {
-        zip.file("xl/media/image" + (i + 1) + ".png", s.data);
-      });
-      // Signatures worksheet + drawings
-      const sheetXml = signaturesSheetXml(usable);
-      zip.file("xl/worksheets/sheet" + nextSheetNum + ".xml", sheetXml);
-      let drawing = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
-      drawing += '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">';
-      let rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
-      usable.forEach(function (s, i) {
-        drawing += oneCellAnchor(i + 1, 3, i + 1, 1600000, 600000);
-        rels += '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image' + (i + 1) + '.png"/>';
-      });
-      drawing += "</xdr:wsDr>";
-      rels += "</Relationships>";
-      zip.file("xl/drawings/drawing1.xml", drawing);
-      zip.file("xl/drawings/_rels/drawing1.xml.rels", rels);
-      zip.file("xl/worksheets/_rels/sheet" + nextSheetNum + ".xml.rels",
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>');
-
-      // workbook.xml: add sheet entry
-      let wbXml = await zip.file("xl/workbook.xml").async("string");
-      const sigPath = "worksheets/sheet" + nextSheetNum + ".xml";
-      if (wbXml.indexOf(sigPath) === -1) {
-        wbXml = wbXml.replace("</sheets>",
-          '<sheet name="Signatures" sheetId="' + nextSheetNum + '" r:id="rIdSig"/></sheets>');
-        zip.file("xl/workbook.xml", wbXml);
-      }
-      let wbRels = await zip.file("xl/_rels/workbook.xml.rels").async("string");
-      if (wbRels.indexOf(sigPath) === -1) {
-        wbRels = wbRels.replace("</Relationships>",
-          '<Relationship Id="rIdSig" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="' + sigPath + '"/></Relationships>');
-        zip.file("xl/_rels/workbook.xml.rels", wbRels);
+      const wbXml = await zip.file("xl/workbook.xml").async("string");
+      const wbRels = await zip.file("xl/_rels/workbook.xml.rels").async("string");
+      function sheetPathFor(name) {
+        const tags = wbXml.match(/<sheet\b[^>]*\/>/g) || [];
+        for (let k = 0; k < tags.length; k++) {
+          const nm = /name="([^"]*)"/.exec(tags[k]);
+          if (!nm || nm[1] !== name) continue;
+          const rid = /r:id="([^"]+)"/.exec(tags[k]);
+          if (!rid) continue;
+          const rel = new RegExp('<Relationship\\b[^>]*Id="' + escapeRegExp(rid[1]) + '"[^>]*>').exec(wbRels);
+          const tgt = rel && /Target="([^"]+)"/.exec(rel[0]);
+          if (tgt) return "xl/" + tgt[1].replace(/^\/?(xl\/)?/, "");
+        }
+        return "";
       }
       let ct = await zip.file("[Content_Types].xml").async("string");
-      if (!/Extension="png"/.test(ct)) {
-        ct = ct.replace("</Types>", '<Default Extension="png" ContentType="image/png"/></Types>');
-      }
-      if (ct.indexOf("/xl/worksheets/sheet" + nextSheetNum + ".xml") === -1) {
-        ct = ct.replace("</Types>", '<Override PartName="/xl/worksheets/sheet' + nextSheetNum + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>');
-      }
-      if (ct.indexOf("/xl/drawings/drawing1.xml") === -1) {
-        ct = ct.replace("</Types>", '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>');
+      if (!/Extension="png"/.test(ct)) ct = ct.replace("</Types>", '<Default Extension="png" ContentType="image/png"/></Types>');
+      let imgNo = 0, drawNo = 0;
+      for (let pi = 0; pi < plan.length; pi++) {
+        const sheetPath = sheetPathFor(plan[pi].name);
+        if (!sheetPath || !zip.file(sheetPath)) continue;
+        drawNo++;
+        let drawing = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+          '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">';
+        let rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
+        plan[pi].pics.forEach(function (p, k) {
+          imgNo++;
+          const rid = k + 1;
+          zip.file("xl/media/image" + imgNo + ".png", p.data);
+          const maxW = 190, maxH = 52;
+          let w = maxW, h = maxH;
+          if (p.size && p.size.w && p.size.h) {
+            const sc = Math.min(maxW / p.size.w, maxH / p.size.h);
+            w = Math.max(10, Math.round(p.size.w * sc)); h = Math.max(10, Math.round(p.size.h * sc));
+          }
+          drawing += '<xdr:oneCellAnchor><xdr:from><xdr:col>' + p.col + '</xdr:col><xdr:colOff>' + (4 * 9525) + '</xdr:colOff><xdr:row>' + p.row + '</xdr:row><xdr:rowOff>' + (3 * 9525) + '</xdr:rowOff></xdr:from>' +
+            '<xdr:ext cx="' + (w * 9525) + '" cy="' + (h * 9525) + '"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="' + (rid + 1) + '" name="' + p.label.replace(/[<>&"]/g, "") + '" descr="' + p.label.replace(/[<>&"]/g, "") + '"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>' +
+            '<xdr:blipFill><a:blip r:embed="rId' + rid + '"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>' +
+            '<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + (w * 9525) + '" cy="' + (h * 9525) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
+          rels += '<Relationship Id="rId' + rid + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image' + imgNo + '.png"/>';
+        });
+        drawing += "</xdr:wsDr>";
+        rels += "</Relationships>";
+        zip.file("xl/drawings/drawing" + drawNo + ".xml", drawing);
+        zip.file("xl/drawings/_rels/drawing" + drawNo + ".xml.rels", rels);
+        ct = ct.replace("</Types>", '<Override PartName="/xl/drawings/drawing' + drawNo + '.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>');
+        // sheet -> drawing relationship
+        const fileName = sheetPath.split("/").pop();
+        const relPath = "xl/worksheets/_rels/" + fileName + ".rels";
+        const drwRel = '<Relationship Id="rIdSigDrw" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing' + drawNo + '.xml"/>';
+        if (zip.file(relPath)) {
+          const old = await zip.file(relPath).async("string");
+          zip.file(relPath, old.replace("</Relationships>", drwRel + "</Relationships>"));
+        } else {
+          zip.file(relPath, '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + drwRel + "</Relationships>");
+        }
+        let sx = await zip.file(sheetPath).async("string");
+        if (!/<worksheet\b[^>]*xmlns:r=/.test(sx)) sx = sx.replace(/<worksheet\b/, '<worksheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"');
+        const tag = '<drawing r:id="rIdSigDrw"/>';
+        const m = /<(legacyDrawing|legacyDrawingHF|picture|oleObjects|controls|webPublishItems|tableParts|extLst)\b/.exec(sx);
+        sx = m ? sx.slice(0, m.index) + tag + sx.slice(m.index) : sx.replace("</worksheet>", tag + "</worksheet>");
+        zip.file(sheetPath, sx);
       }
       zip.file("[Content_Types].xml", ct);
-      const out = await zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-      return out;
+      return plain();
     } catch (e) {
       console.warn("Signature image embed skipped:", e);
       return xlsxBlob;
     }
-  }
-
-  function signaturesSheetXml(usable) {
-    function x(s) {
-      return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-    let rows = '<row r="1"><c r="A1" t="inlineStr"><is><t>Serial No</t></is></c><c r="B1" t="inlineStr"><is><t>Inspection</t></is></c><c r="C1" t="inlineStr"><is><t>Signed At (UTC)</t></is></c><c r="D1" t="inlineStr"><is><t>Signature</t></is></c></row>';
-    usable.forEach(function (s, i) {
-      const r = i + 2;
-      rows += '<row r="' + r + '" ht="50" customHeight="1">';
-      rows += '<c r="A' + r + '" t="inlineStr"><is><t>' + x(s.serial) + '</t></is></c>';
-      rows += '<c r="B' + r + '" t="inlineStr"><is><t>' + x(s.kind) + '</t></is></c>';
-      rows += '<c r="C' + r + '" t="inlineStr"><is><t>' + x(s.at) + '</t></is></c>';
-      rows += "</row>";
-    });
-    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
-      '<sheetData>' + rows + '</sheetData><drawing r:id="rId1"/></worksheet>';
-  }
-
-  function oneCellAnchor(rid, col, row, cx, cy) {
-    return '<xdr:oneCellAnchor><xdr:from><xdr:col>' + col + '</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>' + row + '</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>' +
-      '<xdr:ext cx="' + cx + '" cy="' + cy + '"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="' + rid + '" name="Signature ' + rid + '"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>' +
-      '<xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId' + rid + '"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>' +
-      '<xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
   }
 
   async function makeXlsxBlob(records) {
@@ -4311,6 +4632,19 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     toast("Downloaded " + fileBase(rec) + ".json");
   }
 
+  /* v13 exports kept an auto-filled From on the empty row after the last sector. Drop it on import. */
+  function cleanPhantomFrom(rec) {
+    (rec && rec.sectors || []).forEach(function (s, i) {
+      if (s && s.fromManual === false && !sectorHasData(s)) {
+        s.from = "";
+        s.fromManual = true; /* a filed sheet's empty row stays empty */
+        const ss = rec.filedSnapshot && rec.filedSnapshot.sectors && rec.filedSnapshot.sectors[i];
+        if (ss && ss.from) ss.from = "";
+      }
+    });
+    return rec;
+  }
+
   function importJsonFile(file) {
     const reader = new FileReader();
     reader.onload = function () {
@@ -4324,12 +4658,21 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         if (!rec.trend2) rec.trend2 = emptyTrend();
         rec.aircraftId = inferAircraftId(rec);
         applyAircraftFlags(rec);
+        rewriteRecordSerial(rec, canonSerial(rec.serial, rec.aircraftId, rec.date));
+        cleanPhantomFrom(rec);
         migrateRecordStamps(rec);
         recalc(rec);
         writeForm(rec);
         liveRecalc();
         if (Array.isArray(data)) {
-          data.forEach(function (r) { if (r && r.uuid) upsertRecord(recalc(upperTextRecord(r))); });
+          data.forEach(function (r) {
+            if (!r || !r.uuid) return;
+            r.aircraftId = inferAircraftId(r);
+            applyAircraftFlags(r);
+            rewriteRecordSerial(r, canonSerial(r.serial, r.aircraftId, r.date));
+            cleanPhantomFrom(r);
+            upsertRecord(recalc(upperTextRecord(r)));
+          });
         }
         toast("Opened serial " + (rec.serial || "(no serial)") + " from JSON");
         liveRecalc();
@@ -4357,6 +4700,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           if (!r.trend2) r.trend2 = emptyTrend();
           r.aircraftId = inferAircraftId(r);
           applyAircraftFlags(r);
+          rewriteRecordSerial(r, canonSerial(r.serial, r.aircraftId, r.date));
+          cleanPhantomFrom(r);
           migrateRecordStamps(r);
           upsertRecord(recalc(upperTextRecord(r)));
           n++;
@@ -4389,31 +4734,45 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return "";
   }
 
-  function ingestWorkbookRows(byKey, sheetRows, sectorRows, defaultAc) {
+  /* Find the record an import row belongs to. Rows may carry an old numeric serial (1000)
+     or the new "VHA 2026-0001"; rawMap remembers the serial as written in the file. */
+  function findImportRec(byKey, rawMap, ac, rawSerial) {
+    const raw = String(rawSerial == null ? "" : rawSerial).trim();
+    const pre = (ac || "Unassigned") + "::";
+    if (rawMap[pre + raw]) return rawMap[pre + raw];
+    const canon = canonSerial(raw, ac, "");
+    if (byKey[pre + canon]) return byKey[pre + canon];
+    const matches = Object.keys(byKey).filter(function (k) {
+      const tail = k.slice(k.lastIndexOf("::") + 2);
+      return tail === canon || tail === raw;
+    });
+    return matches.length === 1 ? byKey[matches[0]] : null;
+  }
+
+  function ingestWorkbookRows(byKey, sheetRows, sectorRows, defaultAc, rawMap) {
+    rawMap = rawMap || {};
     sheetRows.forEach(function (row) {
+      const rawSerial = String(rowVal(row, "Serial No")).trim();
       const rec = rowToRecord(row, defaultAc);
-      rec.sectors = Array.from({ length: SECTOR_COUNT }, function (_, i) { return emptySector(i); });
+      rec.sectors = Array.from({ length: SECTOR_COUNT }, function (_, i) { const sc = emptySector(i); sc.fromManual = true; return sc; });
       if (!rec.status) rec.status = "submitted";
       if (rec.serial === "" || rec.serial == null) return;
       byKey[recordKey(rec)] = rec;
+      rawMap[(rec.aircraftId || "Unassigned") + "::" + rawSerial] = rec;
     });
     sectorRows.forEach(function (row) {
-      const serial = String(row["Serial No"]);
       const ac = aircraftIdFromCell(row["Aircraft"]) || defaultAc || "";
-      let rec = byKey[(ac || "Unassigned") + "::" + serial];
-      if (!rec) {
-        const matches = Object.keys(byKey).filter(function (k) { return k.slice(k.lastIndexOf("::") + 2) === serial; });
-        if (matches.length === 1) rec = byKey[matches[0]];
-      }
+      const rec = findImportRec(byKey, rawMap, ac, row["Serial No"]);
       if (!rec) return;
       const s = sectorRowToSector(row);
       const idx = Math.max(0, (parseInt(s.no, 10) || 1) - 1);
-      if (idx < SECTOR_COUNT) rec.sectors[idx] = Object.assign(emptySector(idx), s);
+      if (idx < SECTOR_COUNT) rec.sectors[idx] = Object.assign(emptySector(idx), s, { fromManual: true });
     });
   }
 
   function collectRecordsFromWorkbook(wb) {
     const byKey = {};
+    const rawMap = {};
     AIRCRAFT.forEach(function (a) {
       const sh = findWorkbookSheet(wb, a.id + " Sheets");
       const sec = findWorkbookSheet(wb, a.id + " Sectors");
@@ -4422,18 +4781,19 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         byKey,
         XLSX.utils.sheet_to_json(sh.sheet, { defval: "" }),
         sec ? XLSX.utils.sheet_to_json(sec.sheet, { defval: "" }) : [],
-        a.id
+        a.id,
+        rawMap
       );
     });
     const unSh = findWorkbookSheet(wb, "Unassigned Sheets");
     if (unSh) {
       const unSec = findWorkbookSheet(wb, "Unassigned Sectors");
-      ingestWorkbookRows(byKey, XLSX.utils.sheet_to_json(unSh.sheet, { defval: "" }), unSec ? XLSX.utils.sheet_to_json(unSec.sheet, { defval: "" }) : [], "");
+      ingestWorkbookRows(byKey, XLSX.utils.sheet_to_json(unSh.sheet, { defval: "" }), unSec ? XLSX.utils.sheet_to_json(unSec.sheet, { defval: "" }) : [], "", rawMap);
     }
     const legacy = findWorkbookSheet(wb, "Sheets");
     if (legacy) {
       const legSec = findWorkbookSheet(wb, "Sectors");
-      ingestWorkbookRows(byKey, XLSX.utils.sheet_to_json(legacy.sheet, { defval: "" }), legSec ? XLSX.utils.sheet_to_json(legSec.sheet, { defval: "" }) : [], "");
+      ingestWorkbookRows(byKey, XLSX.utils.sheet_to_json(legacy.sheet, { defval: "" }), legSec ? XLSX.utils.sheet_to_json(legSec.sheet, { defval: "" }) : [], "", rawMap);
     }
     function ingestAmends(name, defaultAc) {
       const sh = findWorkbookSheet(wb, name);
@@ -4442,12 +4802,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         const item = normalizeAmendment(row);
         if (!item || !item.serial) return;
         const ac = aircraftIdFromCell(row["Aircraft"]) || defaultAc || "";
-        let rec = byKey[(ac || "Unassigned") + "::" + item.serial];
-        if (!rec) {
-          const matches = Object.keys(byKey).filter(function (k) { return k.slice(k.lastIndexOf("::") + 2) === String(item.serial); });
-          if (matches.length === 1) rec = byKey[matches[0]];
-        }
+        const rec = findImportRec(byKey, rawMap, ac, item.serial);
         if (!rec) return;
+        item.serial = rec.serial;
         attachAmendments(rec, [item]);
       });
     }
@@ -4543,6 +4900,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     rec.oilSigAt = (String(row["Oil Inspection Signature"] || "").replace(/^Signed\s+/, "")) || "";
     rec.continuityOK = row["Continuity OK"];
     rec.continuityNotes = row["Continuity Notes"];
+    rec.serial = canonSerial(rec.serial, rec.aircraftId, rec.date);
     return upperTextRecord(rec);
   }
 
@@ -4693,13 +5051,32 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (a && (!letters || autos.indexOf(letters) >= 0)) setRegoLetters(a.rego);
     if (a && currentStatus === "draft" && !submittedAt) {
       const serialEl = document.getElementById("f-serial");
-      const n = parseInt(serialEl && serialEl.value, 10);
-      if (!Number.isFinite(n) || prevId !== id) {
-        serialEl.value = String(nextUnusedSerial(id, getNextSerial(id)));
-      } else if (serialTaken(String(n), currentUuid, id)) {
-        serialEl.value = String(nextUnusedSerial(id, n + 1));
+      const iso = toISODate(document.getElementById("f-date").value) || todayISO();
+      const year = yearOfDate(iso);
+      const p = parseSerial(serialEl && serialEl.value);
+      if (!p || prevId !== id || p.year !== year || p.tag !== serialTagFor(id)) {
+        if (p && prevId) releaseSerial(serialEl.value, prevId);
+        serialEl.value = newSerial(id, year, currentUuid);
+      } else if (serialTaken(serialEl.value, currentUuid, id)) {
+        serialEl.value = bumpSerial(serialEl.value, id, iso);
       }
     }
+  }
+
+  /* The year in the sheet number is the UTC year of the sheet date. A draft follows its date;
+     a filed sheet keeps its number (the date change is recorded as an amendment instead). */
+  function syncSerialYearUI() {
+    if (currentStatus !== "draft" || submittedAt) return;
+    const sel = document.getElementById("f-aircraft");
+    const ac = sel && sel.value;
+    if (!aircraftById(ac)) return;
+    const iso = toISODate(document.getElementById("f-date").value);
+    if (!iso) return;
+    const el = document.getElementById("f-serial");
+    const p = parseSerial(el.value);
+    if (!p || p.year === yearOfDate(iso)) return;
+    releaseSerial(el.value, ac);
+    el.value = newSerial(ac, yearOfDate(iso), currentUuid);
   }
 
   function onFormChange(ev) {
@@ -4715,6 +5092,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
     if (t && shouldUpper(t) && (ev.type === "input" || ev.type === "change" || ev.type === "blur")) {
       forceUpperEl(t);
+    }
+    if (t && t.id === "f-date" && (ev.type === "change" || ev.type === "blur")) syncSerialYearUI();
+    if (t && t.id === "f-serial" && (ev.type === "change" || ev.type === "blur")) {
+      const acSel = document.getElementById("f-aircraft");
+      t.value = canonSerial(t.value, acSel && acSel.value, toISODate(document.getElementById("f-date").value));
     }
     if (t && t.id === "f-reg" && ev.type === "blur") {
       t.value = displayReg(normalizeReg(t.value));
@@ -4825,12 +5207,21 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       el.value = formatAUDate(iso);
       const picker = document.getElementById("f-date-picker");
       if (picker) picker.value = iso;
+      syncSerialYearUI();
       liveRecalc();
       scheduleSave();
     }
 
     document.body.addEventListener("click", function (ev) {
       const t = ev.target;
+      if (t.dataset && t.dataset.sigLock) {
+        ev.preventDefault();
+        const pad = pads[t.dataset.sigLock];
+        if (pad && (pad.locked || pad.hasInk)) {
+          pad.setLocked(!pad.locked);
+          saveDraft(true); /* the lock is saved with the sheet; locking is not a data amendment */
+        }
+      }
       if (t.dataset && t.dataset.sigClear) { ev.preventDefault(); pads[t.dataset.sigClear].clear(); }
       if (t.dataset && t.dataset.sigResign) { ev.preventDefault(); pads[t.dataset.sigResign].clear(); }
       if (t.dataset && t.dataset.close) document.getElementById(t.dataset.close).close();
@@ -4869,6 +5260,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       if (this.value) setDateFromISO(this.value);
     });
 
+    document.getElementById("btn-next-sector").addEventListener("click", goNextSector);
     document.getElementById("btn-draft").addEventListener("click", function () { saveDraft(false); });
     document.getElementById("btn-submit").addEventListener("click", function () { submitSheet(); });
     document.getElementById("btn-prev-sheet").addEventListener("click", function () { previousSheet(); });
@@ -4953,9 +5345,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     function renderSettingsSerials() {
       const box = document.getElementById("settings-serials");
       if (!box) return;
+      const year = yearOfDate(todayISO());
       box.innerHTML = AIRCRAFT.map(function (a) {
-        return '<div class="settings-ac"><label for="set-next-' + a.id + '">Next serial for ' + aircraftOptionText(a) + '</label>' +
-          '<input type="number" id="set-next-' + a.id + '" min="1" step="1" value="' + getNextSerial(a.id) + '"></div>';
+        const nx = getNextSeq(a.id, year);
+        return '<div class="settings-ac"><label for="set-next-' + a.id + '">Next sheet number for ' + aircraftOptionText(a) + ' (' + a.rego + ' ' + year + '-<em>nnnn</em>)</label>' +
+          '<input type="number" id="set-next-' + a.id + '" min="' + nx + '" max="9999" step="1" value="' + nx + '"></div>';
       }).join("");
     }
     document.getElementById("btn-settings").addEventListener("click", function () {
@@ -4968,17 +5362,18 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         const a = AIRCRAFT[i];
         const el = document.getElementById("set-next-" + a.id);
         const n = parseInt(el && el.value, 10);
-        if (!Number.isFinite(n) || n < 1) { alert("Enter a valid next serial for " + a.id); return; }
-        setNextSerial(a.id, n);
-        saved.push(a.id + " " + n);
+        if (!Number.isFinite(n) || n < 1 || n > 9999) { alert("Enter a valid next sheet number (1 to 9999) for " + a.id); return; }
+        const yr = yearOfDate(todayISO());
+        setNextSeq(a.id, yr, n);
+        saved.push(formatSerial(a.id, yr, getNextSeq(a.id, yr)));
       }
       const cur = readForm();
       const serialEl = document.getElementById("f-serial");
       if (aircraftById(cur.aircraftId) && currentStatus !== "submitted" && !submittedAt && serialEl && !serialEl.value) {
-        serialEl.value = String(getNextSerial(cur.aircraftId));
+        serialEl.value = newSerial(cur.aircraftId, yearOfDate(toISODate(document.getElementById("f-date").value) || todayISO()));
       }
       document.getElementById("dlg-settings").close();
-      toast("Next serials saved (" + saved.join(", ") + ")");
+      toast("Next sheet numbers: " + saved.join(", "));
     });
     document.getElementById("btn-clear-data").addEventListener("click", function () {
       if (!confirm("Clear all drafts and history stored in this browser?")) return;
@@ -5014,8 +5409,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       aircraftById: aircraftById,
       inferAircraftId: inferAircraftId,
       migrateAircraftData: migrateAircraftData,
-      getNextSerial: getNextSerial,
-      setNextSerial: setNextSerial,
+      getNextSerial: function (ac, year) { const y = year || yearOfDate(todayISO()); return formatSerial(ac, y, getNextSeq(ac, y)); },
+      newSerial: newSerial,
+      parseSerial: parseSerial,
+      canonSerial: canonSerial,
+      formatSerial: formatSerial,
+      migrateSerials: migrateSerials,
+      goNextSector: goNextSector,
+      resetSignaturePads: resetSignaturePads,
       requireAircraft: requireAircraft,
       resizeSignaturePads: resizeSignaturePads,
       makeXlsxBlob: makeXlsxBlob,
@@ -5049,7 +5450,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       nextHistorySheet: nextHistorySheet,
       navAircraftId: navAircraftId,
       saveDraft: saveDraft,
-      nextUnusedSerial: nextUnusedSerial,
       applyCarryForward: applyCarryForward,
       newSheet: newSheet,
       renderHistory: renderHistory,
