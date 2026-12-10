@@ -3635,6 +3635,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const secs = (prev && prev.sectors) || [];
     let last = "";
     for (let i = 0; i < secs.length; i++) if (secs[i] && normalizePort(secs[i].to)) last = normalizePort(secs[i].to);
+    return; /* v16: no automatic From; use Next sector */
     if (!last) return;
     sectorFromManual[0] = false;
     setSectorVal(0, "from", last);
@@ -3694,7 +3695,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return s.fromManual !== false;
   }
 
+  /* v16: From is never filled automatically. Only the Next sector button inserts the previous To.
+     Stored From values are kept exactly as saved. */
   function applyFromAutofill(rec) {
+    return rec;
     const sectors = (rec && rec.sectors) || [];
     for (let i = 1; i < sectors.length; i++) {
       const s = sectors[i];
