@@ -942,7 +942,8 @@
 
       <div class="sector-tools no-print">
         <button type="button" id="btn-next-sector">Next sector &#9656;</button>
-        <span class="hint">Jumps to the next empty sector row and fills From with the previous sector&rsquo;s To and Start fuel (lbs) with the previous sector&rsquo;s Shut down fuel (lbs). You can overwrite it.</span>
+        <button type="button" id="btn-fuel-start">Shut down fuel &#8594; Start fuel</button>
+        <span class="hint">Next sector: jumps to the next empty sector row and fills From with the previous sector&rsquo;s To. Fuel button: copies the previous sector&rsquo;s Shut down fuel (lbs) into Start fuel (lbs). Both can be overwritten.</span>
       </div>
       <div class="table-scroll">
         <table class="sectors" id="sector-table">
@@ -3621,16 +3622,51 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       if (!confirmAmendIfNeeded()) return;
       sectorFromManual[i] = false;
       setSectorVal(i, "from", prevTo);
-      /* v17: also copy the previous sector's Shut down (lbs) fuel into this sector's Start (lbs) fuel. */
-      const prevShut = String(rec.sectors[i - 1].fuelShutdown == null ? "" : rec.sectors[i - 1].fuelShutdown).trim();
-      if (prevShut !== "") setSectorVal(i, "fuelStart", prevShut);
       liveRecalc();
       scheduleSave();
       focusEl(i, "to");
-      toast("Sector " + (i + 1) + ": From " + prevTo + (prevShut !== "" ? ", Start fuel " + prevShut + " lbs" : ""));
+      toast("Sector " + (i + 1) + ": From " + prevTo);
     } else {
       focusEl(0, "from");
     }
+  }
+
+  /* v18: remember the last sector row the pilot was working in, so the fuel button can target it
+     even though tapping the button takes focus away from the cell. Cleared when another field gets focus. */
+  let lastSectorFocusRow = -1;
+  document.addEventListener("focusin", function (ev) {
+    const t = ev.target;
+    if (!t || !t.getAttribute) return;
+    const ds = t.getAttribute("data-s");
+    if (ds != null && t.closest && t.closest("#sector-table")) { lastSectorFocusRow = parseInt(ds, 10); return; }
+    if (t.closest && t.closest(".sector-tools")) return; /* the buttons themselves */
+    if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(t.tagName)) lastSectorFocusRow = -1;
+  });
+
+  /* "Shut down fuel -> Start fuel": copy the previous sector's Shut down (lbs) into the Start (lbs) of
+     the sector being worked on. Target row: the last sector row focused, if any; otherwise the first row
+     after the last row with data (or the last row with data itself if that row's Start fuel is still empty). */
+  function copyShutdownFuelToStart() {
+    const rec = readForm();
+    let target = -1;
+    if (lastSectorFocusRow >= 0 && lastSectorFocusRow < SECTOR_COUNT) target = lastSectorFocusRow;
+    else {
+      let last = -1;
+      for (let i = 0; i < SECTOR_COUNT; i++) if (sectorRowInUse(rec, i)) last = i;
+      if (last < 0) target = 0;
+      else if (last >= 1 && String(rec.sectors[last].fuelStart == null ? "" : rec.sectors[last].fuelStart).trim() === "") target = last;
+      else target = last + 1;
+    }
+    if (target <= 0) { toast("Sector 1 has no previous sector on this sheet"); return; }
+    if (target >= SECTOR_COUNT) { toast("All " + SECTOR_COUNT + " sector rows are in use"); return; }
+    const prevShut = String(rec.sectors[target - 1].fuelShutdown == null ? "" : rec.sectors[target - 1].fuelShutdown).trim();
+    if (prevShut === "") { toast("Enter the Shut down fuel for sector " + target + " first"); return; }
+    if (!confirmAmendIfNeeded()) return;
+    setSectorVal(target, "fuelStart", prevShut);
+    liveRecalc();
+    scheduleSave();
+    lastSectorFocusRow = target;
+    toast("Sector " + (target + 1) + ": Start fuel " + prevShut + " lbs");
   }
 
   /* New sheet: the first departure is where the previous sheet ended (still overwritable). */
@@ -5267,6 +5303,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     });
 
     document.getElementById("btn-next-sector").addEventListener("click", goNextSector);
+    document.getElementById("btn-fuel-start").addEventListener("click", copyShutdownFuelToStart);
     document.getElementById("btn-draft").addEventListener("click", function () { saveDraft(false); });
     document.getElementById("btn-submit").addEventListener("click", function () { submitSheet(); });
     document.getElementById("btn-prev-sheet").addEventListener("click", function () { previousSheet(); });
