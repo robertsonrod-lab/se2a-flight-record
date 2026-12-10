@@ -3633,42 +3633,25 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
   }
 
-  /* v18: remember the last sector row the pilot was working in, so the fuel button can target it
-     even though tapping the button takes focus away from the cell. Cleared when another field gets focus. */
-  let lastSectorFocusRow = -1;
-  document.addEventListener("focusin", function (ev) {
-    const t = ev.target;
-    if (!t || !t.getAttribute) return;
-    const ds = t.getAttribute("data-s");
-    if (ds != null && t.closest && t.closest("#sector-table")) { lastSectorFocusRow = parseInt(ds, 10); return; }
-    if (t.closest && t.closest(".sector-tools")) return; /* the buttons themselves */
-    if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(t.tagName)) lastSectorFocusRow = -1;
-  });
-
-  /* "Shut down fuel -> Start fuel": copy the previous sector's Shut down (lbs) into the Start (lbs) of
-     the sector being worked on. Target row: the last sector row focused, if any; otherwise the first row
-     after the last row with data (or the last row with data itself if that row's Start fuel is still empty). */
+  /* v20: "Shut down fuel -> Start fuel" copies fuel ONLY when this button is pressed (never on typing,
+     blur, recalc, reload, Next sector or a new sheet). It finds the last sector row that has a
+     Shut down (lbs) value and copies it into the Start (lbs) of the next row, overwriting what is there.
+     Focus is ignored. No other cell is touched. */
   function copyShutdownFuelToStart() {
     const rec = readForm();
-    let target = -1;
-    if (lastSectorFocusRow >= 0 && lastSectorFocusRow < SECTOR_COUNT) target = lastSectorFocusRow;
-    else {
-      let last = -1;
-      for (let i = 0; i < SECTOR_COUNT; i++) if (sectorRowInUse(rec, i)) last = i;
-      if (last < 0) target = 0;
-      else if (last >= 1 && String(rec.sectors[last].fuelStart == null ? "" : rec.sectors[last].fuelStart).trim() === "") target = last;
-      else target = last + 1;
+    let last = -1;
+    for (let i = 0; i < SECTOR_COUNT; i++) {
+      const v = String(rec.sectors[i] && rec.sectors[i].fuelShutdown != null ? rec.sectors[i].fuelShutdown : "").trim();
+      if (v !== "") last = i;
     }
-    if (target <= 0) { toast("Sector 1 has no previous sector on this sheet"); return; }
-    if (target >= SECTOR_COUNT) { toast("All " + SECTOR_COUNT + " sector rows are in use"); return; }
-    const prevShut = String(rec.sectors[target - 1].fuelShutdown == null ? "" : rec.sectors[target - 1].fuelShutdown).trim();
-    if (prevShut === "") { toast("Enter the Shut down fuel for sector " + target + " first"); return; }
+    if (last < 0) { toast("Enter a Shut down fuel (lbs) first"); return; }
+    if (last >= SECTOR_COUNT - 1) { toast("Sector " + SECTOR_COUNT + " is the last row, so there is no next sector for its Shut down fuel"); return; }
+    const shut = String(rec.sectors[last].fuelShutdown).trim();
     if (!confirmAmendIfNeeded()) return;
-    setSectorVal(target, "fuelStart", prevShut);
+    setSectorVal(last + 1, "fuelStart", shut);
     liveRecalc();
     scheduleSave();
-    lastSectorFocusRow = target;
-    toast("Sector " + (target + 1) + ": Start fuel " + prevShut + " lbs");
+    toast("Sector " + (last + 2) + ": Start fuel " + shut + " lbs (from sector " + (last + 1) + " Shut down)");
   }
 
   /* New sheet: the first departure is where the previous sheet ended (still overwritable). */
