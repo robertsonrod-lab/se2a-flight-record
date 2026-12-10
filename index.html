@@ -246,7 +246,7 @@
     .sig-wrap.is-locked .sig-lock-badge { display: block; }
     html.pdf-layout .sig-lock-badge { display: none !important; }
     .sector-tools { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; }
-    .sector-tools button { font-size: 13px; padding: 8px 14px; border: 1px solid var(--green); background: #fff; color: var(--green); cursor: pointer; border-radius: 4px; min-height: 44px; }
+    .sector-tools button { white-space: nowrap; font-size: 13px; padding: 8px 14px; border: 1px solid var(--green); background: #fff; color: var(--green); cursor: pointer; border-radius: 4px; min-height: 44px; }
     .sector-tools .hint { font-size: 11px; color: var(--muted); }
     .sig-meta { display: flex; align-items: center; gap: 6px; font-size: 9px; }
     .sig-meta input { flex: 0 1 auto; width: 8.5ch; max-width: 12ch; min-width: 0; border: none; border-bottom: 1px solid var(--green); background: transparent; font-size: 11px; padding: 1px 4px; }
@@ -940,6 +940,10 @@
         </div>
       </div>
 
+      <div class="sector-tools no-print">
+        <button type="button" id="btn-next-sector">Next sector &#9656;</button>
+        <span class="hint">Jumps to the next empty sector row and fills From with the previous sector&rsquo;s To and Start fuel (lbs) with the previous sector&rsquo;s Shut down fuel (lbs). You can overwrite it.</span>
+      </div>
       <div class="table-scroll">
         <table class="sectors" id="sector-table">
           <colgroup>
@@ -980,10 +984,6 @@
           </thead>
           <tbody id="sector-body"></tbody>
         </table>
-      </div>
-      <div class="sector-tools no-print">
-        <button type="button" id="btn-next-sector">Next sector &#9656;</button>
-        <span class="hint">Jumps to the next empty sector row and fills From with the previous sector&rsquo;s To. You can overwrite it.</span>
       </div>
 
       <div class="lower">
@@ -3621,10 +3621,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       if (!confirmAmendIfNeeded()) return;
       sectorFromManual[i] = false;
       setSectorVal(i, "from", prevTo);
+      /* v17: also copy the previous sector's Shut down (lbs) fuel into this sector's Start (lbs) fuel. */
+      const prevShut = String(rec.sectors[i - 1].fuelShutdown == null ? "" : rec.sectors[i - 1].fuelShutdown).trim();
+      if (prevShut !== "") setSectorVal(i, "fuelStart", prevShut);
       liveRecalc();
       scheduleSave();
       focusEl(i, "to");
-      toast("Sector " + (i + 1) + ": From " + prevTo);
+      toast("Sector " + (i + 1) + ": From " + prevTo + (prevShut !== "" ? ", Start fuel " + prevShut + " lbs" : ""));
     } else {
       focusEl(0, "from");
     }
@@ -3635,7 +3638,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const secs = (prev && prev.sectors) || [];
     let last = "";
     for (let i = 0; i < secs.length; i++) if (secs[i] && normalizePort(secs[i].to)) last = normalizePort(secs[i].to);
-    return; /* v16: no automatic From; use Next sector */
     if (!last) return;
     sectorFromManual[0] = false;
     setSectorVal(0, "from", last);
@@ -3695,7 +3697,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return s.fromManual !== false;
   }
 
-  /* v16: From is never filled automatically. Only the Next sector button inserts the previous To.
+  /* v16/v17: From is never filled automatically between sectors. Only the Next sector button inserts the previous To.
      Stored From values are kept exactly as saved. */
   function applyFromAutofill(rec) {
     return rec;
