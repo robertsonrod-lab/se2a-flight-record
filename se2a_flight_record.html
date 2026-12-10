@@ -246,6 +246,8 @@
     .sig-wrap.is-locked .sig-lock-badge { display: block; }
     html.pdf-layout .sig-lock-badge { display: none !important; }
     .sector-tools { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; }
+    /* v19: fuel button sits at the right edge, above the fuel columns. */
+    .sector-tools #btn-fuel-start { margin-left: auto; }
     .sector-tools button { white-space: nowrap; font-size: 13px; padding: 8px 14px; border: 1px solid var(--green); background: #fff; color: var(--green); cursor: pointer; border-radius: 4px; min-height: 44px; }
     .sector-tools .hint { font-size: 11px; color: var(--muted); }
     .sig-meta { display: flex; align-items: center; gap: 6px; font-size: 9px; }
@@ -942,8 +944,8 @@
 
       <div class="sector-tools no-print">
         <button type="button" id="btn-next-sector">Next sector &#9656;</button>
+        <span class="hint">Next sector: jumps to the next empty sector row and fills From with the previous sector&rsquo;s To. Fuel button (right): copies the previous sector&rsquo;s Shut down fuel (lbs) into Start fuel (lbs). Both can be overwritten.</span>
         <button type="button" id="btn-fuel-start">Shut down fuel &#8594; Start fuel</button>
-        <span class="hint">Next sector: jumps to the next empty sector row and fills From with the previous sector&rsquo;s To. Fuel button: copies the previous sector&rsquo;s Shut down fuel (lbs) into Start fuel (lbs). Both can be overwritten.</span>
       </div>
       <div class="table-scroll">
         <table class="sectors" id="sector-table">
